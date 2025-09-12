@@ -1,17 +1,35 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server";
+import { readFile } from "fs/promises";
+import { join } from "path";
 
 export async function POST(request: NextRequest) {
   try {
-    const { fileUrl, filename } = await request.json()
+    const { fileUrl, filename } = await request.json();
 
     if (!fileUrl) {
-      return NextResponse.json({ error: "No file URL provided" }, { status: 400 })
+      return NextResponse.json(
+        { error: "No file URL provided" },
+        { status: 400 }
+      );
     }
 
-    // Fetch the file content
-    const fileResponse = await fetch(fileUrl)
-    if (!fileResponse.ok) {
-      throw new Error("Failed to fetch file")
+    // If it's a local file URL (starts with /uploads/), read from filesystem
+    if (fileUrl.startsWith("/uploads/")) {
+      const filename = fileUrl.replace("/uploads/", "");
+      const filePath = join(process.cwd(), "public", "uploads", filename);
+
+      try {
+        // Read the file to verify it exists
+        await readFile(filePath);
+      } catch (error) {
+        return NextResponse.json({ error: "File not found" }, { status: 404 });
+      }
+    } else {
+      // For external URLs, try to fetch them
+      const fileResponse = await fetch(fileUrl);
+      if (!fileResponse.ok) {
+        throw new Error("Failed to fetch file");
+      }
     }
 
     // For now, we'll simulate parsing with a mock response
@@ -30,13 +48,15 @@ export async function POST(request: NextRequest) {
           title: "Senior Software Engineer",
           company: "Tech Corp",
           duration: "2021 - Present",
-          description: "Led development of microservices architecture, improved system performance by 40%",
+          description:
+            "Led development of microservices architecture, improved system performance by 40%",
         },
         {
           title: "Software Engineer",
           company: "StartupXYZ",
           duration: "2019 - 2021",
-          description: "Built responsive web applications using React and TypeScript",
+          description:
+            "Built responsive web applications using React and TypeScript",
         },
       ],
       education: [
@@ -58,8 +78,11 @@ export async function POST(request: NextRequest) {
         "MongoDB",
         "Git",
       ],
-      certifications: ["AWS Certified Solutions Architect", "Google Cloud Professional Developer"],
-    }
+      certifications: [
+        "AWS Certified Solutions Architect",
+        "Google Cloud Professional Developer",
+      ],
+    };
 
     // In production, you would implement actual parsing logic here
     // For PDF: use pdf-parse library
@@ -74,9 +97,9 @@ export async function POST(request: NextRequest) {
         parsedAt: new Date().toISOString(),
         parser: "mock-parser-v1",
       },
-    })
+    });
   } catch (error) {
-    console.error("Parse error:", error)
-    return NextResponse.json({ error: "Parsing failed" }, { status: 500 })
+    console.error("Parse error:", error);
+    return NextResponse.json({ error: "Parsing failed" }, { status: 500 });
   }
 }

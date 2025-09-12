@@ -1,58 +1,60 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { User, Edit3, Save, X } from "lucide-react"
-import { createBrowserClient } from "@/lib/supabase/client"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { User, Edit3, Save, X } from "lucide-react";
 
 interface UserProfile {
-  id?: string
-  full_name?: string
-  current_role?: string
-  experience_level?: string
-  career_goals?: string
-  linkedin_url?: string
+  id?: string;
+  full_name?: string;
+  current_role?: string;
+  experience_level?: string;
+  career_goals?: string;
+  linkedin_url?: string;
 }
 
 interface UserProfileProps {
-  profile: UserProfile | null
-  userId: string
+  profile: UserProfile | null;
+  userId: string;
 }
 
 export function UserProfile({ profile, userId }: UserProfileProps) {
-  const [isEditing, setIsEditing] = useState(!profile?.full_name)
+  const [isEditing, setIsEditing] = useState(!profile?.full_name);
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || "",
     current_role: profile?.current_role || "",
     experience_level: profile?.experience_level || "mid",
     career_goals: profile?.career_goals || "",
     linkedin_url: profile?.linkedin_url || "",
-  })
-  const [saving, setSaving] = useState(false)
-
-  const supabase = createBrowserClient()
+  });
+  const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
-    setSaving(true)
+    setSaving(true);
     try {
-      const { error } = await supabase.from("user_profiles").upsert({
-        user_id: userId,
-        ...formData,
-        updated_at: new Date().toISOString(),
-      })
+      // Since we removed Supabase auth, just update local state
+      console.log("Would save profile:", formData);
 
-      if (error) throw error
-      setIsEditing(false)
+      // Simulate API call delay
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      setIsEditing(false);
     } catch (error) {
-      console.error("Save error:", error)
+      console.error("Save error:", error);
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleCancel = () => {
     setFormData({
@@ -61,9 +63,9 @@ export function UserProfile({ profile, userId }: UserProfileProps) {
       experience_level: profile?.experience_level || "mid",
       career_goals: profile?.career_goals || "",
       linkedin_url: profile?.linkedin_url || "",
-    })
-    setIsEditing(false)
-  }
+    });
+    setIsEditing(false);
+  };
 
   return (
     <Card>
@@ -74,12 +76,18 @@ export function UserProfile({ profile, userId }: UserProfileProps) {
             Profile
           </div>
           {!isEditing && (
-            <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsEditing(true)}
+            >
               <Edit3 className="h-4 w-4" />
             </Button>
           )}
         </CardTitle>
-        <CardDescription>Complete your profile for personalized recommendations</CardDescription>
+        <CardDescription>
+          Complete your profile for personalized recommendations
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {isEditing ? (
@@ -89,7 +97,9 @@ export function UserProfile({ profile, userId }: UserProfileProps) {
               <Input
                 id="full_name"
                 value={formData.full_name}
-                onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, full_name: e.target.value })
+                }
                 placeholder="Enter your full name"
               />
             </div>
@@ -99,7 +109,9 @@ export function UserProfile({ profile, userId }: UserProfileProps) {
               <Input
                 id="current_role"
                 value={formData.current_role}
-                onChange={(e) => setFormData({ ...formData, current_role: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, current_role: e.target.value })
+                }
                 placeholder="e.g., Software Engineer"
               />
             </div>
@@ -109,7 +121,9 @@ export function UserProfile({ profile, userId }: UserProfileProps) {
               <select
                 id="experience_level"
                 value={formData.experience_level}
-                onChange={(e) => setFormData({ ...formData, experience_level: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, experience_level: e.target.value })
+                }
                 className="w-full p-2 border border-slate-300 rounded-md"
               >
                 <option value="entry">Entry Level (0-2 years)</option>
@@ -124,7 +138,9 @@ export function UserProfile({ profile, userId }: UserProfileProps) {
               <Textarea
                 id="career_goals"
                 value={formData.career_goals}
-                onChange={(e) => setFormData({ ...formData, career_goals: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, career_goals: e.target.value })
+                }
                 placeholder="Describe your career aspirations..."
                 rows={3}
               />
@@ -135,7 +151,9 @@ export function UserProfile({ profile, userId }: UserProfileProps) {
               <Input
                 id="linkedin_url"
                 value={formData.linkedin_url}
-                onChange={(e) => setFormData({ ...formData, linkedin_url: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, linkedin_url: e.target.value })
+                }
                 placeholder="https://linkedin.com/in/yourprofile"
               />
             </div>
@@ -162,24 +180,36 @@ export function UserProfile({ profile, userId }: UserProfileProps) {
         ) : (
           <div className="space-y-3">
             <div>
-              <p className="font-medium text-slate-900">{formData.full_name || "Name not set"}</p>
-              <p className="text-sm text-slate-600">{formData.current_role || "Role not specified"}</p>
+              <p className="font-medium text-slate-900">
+                {formData.full_name || "Name not set"}
+              </p>
+              <p className="text-sm text-slate-600">
+                {formData.current_role || "Role not specified"}
+              </p>
             </div>
 
             <div>
-              <p className="text-sm font-medium text-slate-700">Experience Level</p>
-              <p className="text-sm text-slate-600 capitalize">{formData.experience_level}</p>
+              <p className="text-sm font-medium text-slate-700">
+                Experience Level
+              </p>
+              <p className="text-sm text-slate-600 capitalize">
+                {formData.experience_level}
+              </p>
             </div>
 
             {formData.career_goals && (
               <div>
-                <p className="text-sm font-medium text-slate-700">Career Goals</p>
-                <p className="text-sm text-slate-600">{formData.career_goals}</p>
+                <p className="text-sm font-medium text-slate-700">
+                  Career Goals
+                </p>
+                <p className="text-sm text-slate-600">
+                  {formData.career_goals}
+                </p>
               </div>
             )}
           </div>
         )}
       </CardContent>
     </Card>
-  )
+  );
 }
