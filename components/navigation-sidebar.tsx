@@ -27,7 +27,7 @@ export function NavigationSidebar({ activeTab, onTabChange, className }: Navigat
     },
     {
       id: "upload",
-      label: "Resume Upload",
+      label: "Resume Uploa",
       icon: Upload,
       description: "Upload and parse resume",
     },
